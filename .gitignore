@@ -1,0 +1,25 @@
+# env
+.env
+.env.local
+.env.development.local
+.env.production.local
+
+# Next.js
+.next/
+next-env.d.ts
+node_modules/
+
+# TypeScript
+tsconfig.tsbuildinfo
+
+# IDE
+.idea/
+
+# OS
+.DS_Store
+
+# Logs
+*.log
+
+# Test coverage
+coverage/

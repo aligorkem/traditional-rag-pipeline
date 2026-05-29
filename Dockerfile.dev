@@ -1,0 +1,20 @@
+# Development image — NOT for production use.
+#
+# This image runs `next dev` instead of the compiled standalone server so that
+# Next.js can watch the filesystem and hot-reload the browser on every save.
+# The production Dockerfile (Dockerfile) runs `next build` + `node server.js`
+# which produces a static bundle that cannot pick up source changes at runtime.
+#
+# Rebuild this image only when package.json changes (new/updated dependency).
+# For src/ changes, no rebuild is needed — the volume mount in
+# docker-compose.dev.yml makes the host filesystem the live source.
+
+FROM node:20-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+EXPOSE 3000
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+CMD ["npm", "run", "dev"]
