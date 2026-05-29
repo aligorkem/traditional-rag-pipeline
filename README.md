@@ -1,6 +1,7 @@
 # traditional-rag-pipeline
 
-This is a sample project showing how a traditional RAG pipeline works end to end. If you want a deeper walkthrough of the implementation, there's a companion article: [add article link here]
+This is a sample project showing how a traditional RAG pipeline works end to end. Full article below. 
+[add article link here] 
 
 Upload PDFs, text, or Markdown files, then ask questions about them. Answers come from your documents with inline source citations.
 
