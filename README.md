@@ -1,7 +1,7 @@
 # traditional-rag-pipeline
 
 This is a sample project showing how a traditional RAG pipeline works end to end. Full article below.
-[add article link here]
+https://aligorkem.medium.com/rag-in-practice-working-example-to-get-you-started-05d3272b64a7
 
 Upload PDFs, text, or Markdown files, then ask questions about them. Answers come from your documents with inline source citations.
 
@@ -110,7 +110,7 @@ Runs a question through the RAG pipeline and returns an answer with sources.
 
 ```json
 {
-  "answer": "The document covers... [1]",
+  "response": { "answer": "The document covers... [1]", "reason": "..." },
   "sources": [{ "content": "...excerpt...", "source": "doc.pdf" }]
 }
 ```
