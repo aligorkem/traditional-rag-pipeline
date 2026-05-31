@@ -13,7 +13,9 @@ vi.mock('@/lib/services/ingest.service', () => ({
 }));
 
 vi.mock('@/lib/schemas', () => ({
-  parseUploadFile: vi.fn().mockResolvedValue(new File(['content'], 'notes.txt', { type: 'text/plain' })),
+  parseUploadFile: vi
+    .fn()
+    .mockResolvedValue(new File(['content'], 'notes.txt', { type: 'text/plain' })),
 }));
 
 const { POST } = await import('../upload/route');

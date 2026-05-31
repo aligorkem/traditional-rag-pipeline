@@ -57,13 +57,17 @@ describe('queryRAG', () => {
   it('throws a descriptive error when similarity search fails', async () => {
     mockSimilaritySearchWithScore.mockRejectedValue(new Error('connection refused'));
 
-    await expect(queryRAG('test question')).rejects.toThrow('Vector search failed: connection refused');
+    await expect(queryRAG('test question')).rejects.toThrow(
+      'Vector search failed: connection refused',
+    );
   });
 
   it('throws a descriptive error when LLM invocation fails', async () => {
     mockInvoke.mockRejectedValue(new Error('rate limit exceeded'));
 
-    await expect(queryRAG('test question')).rejects.toThrow('LLM invocation failed: rate limit exceeded');
+    await expect(queryRAG('test question')).rejects.toThrow(
+      'LLM invocation failed: rate limit exceeded',
+    );
   });
 
   // ---- Fix #3: Singleton instances ----

@@ -74,7 +74,9 @@ describe('ingestDocument', () => {
   });
 
   it('reads MD files as plain text without using PDFLoader', async () => {
-    const file = new File(['# Heading\n\nSome markdown content'], 'readme.md', { type: 'text/markdown' });
+    const file = new File(['# Heading\n\nSome markdown content'], 'readme.md', {
+      type: 'text/markdown',
+    });
     await ingestDocument(file);
 
     expect(MockPDFLoader).not.toHaveBeenCalled();
@@ -103,14 +105,17 @@ describe('ingestDocument', () => {
     const file = new File(['Hello world'], 'notes.txt', { type: 'text/plain' });
     await ingestDocument(file);
 
-    expect(mockUpsert).toHaveBeenCalledWith('rag_documents', expect.objectContaining({
-      points: expect.arrayContaining([
-        expect.objectContaining({
-          vector: [0],
-          payload: expect.objectContaining({ source: 'notes.txt' }),
-        }),
-      ]),
-    }));
+    expect(mockUpsert).toHaveBeenCalledWith(
+      'rag_documents',
+      expect.objectContaining({
+        points: expect.arrayContaining([
+          expect.objectContaining({
+            vector: [0],
+            payload: expect.objectContaining({ source: 'notes.txt' }),
+          }),
+        ]),
+      }),
+    );
   });
 
   it('allows re-upload when chunks exist but no document record', async () => {
@@ -130,5 +135,4 @@ describe('ingestDocument', () => {
 
     expect(MockOpenAIEmbeddings).not.toHaveBeenCalled();
   });
-
 });

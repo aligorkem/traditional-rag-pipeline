@@ -65,7 +65,9 @@ export default function QueryInterface() {
           {/* Answer */}
           <div className="bg-white border border-gray-200 rounded-xl p-4">
             <p className="text-xs font-semibold text-gray-400 uppercase mb-2">Answer</p>
-            <p className="text-gray-800 text-sm leading-relaxed whitespace-pre-wrap">{result.answer}</p>
+            <p className="text-gray-800 text-sm leading-relaxed whitespace-pre-wrap">
+              {result.response.answer}
+            </p>
           </div>
 
           {/* Sources */}
@@ -74,7 +76,10 @@ export default function QueryInterface() {
               <p className="text-xs font-semibold text-gray-400 uppercase mb-2">Sources</p>
               <div className="flex flex-col gap-2">
                 {result.sources.map((src, i) => (
-                  <details key={i} className="bg-gray-50 border border-gray-100 rounded-lg px-3 py-2">
+                  <details
+                    key={i}
+                    className="bg-gray-50 border border-gray-100 rounded-lg px-3 py-2"
+                  >
                     <summary className="text-xs font-medium text-gray-500 cursor-pointer">
                       {src.source}
                     </summary>

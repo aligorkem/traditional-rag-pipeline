@@ -22,7 +22,10 @@ export const QueryRequestSchema = z.object({
 
 // Zod schema for the RAG result returned to the client
 export const RAGResultSchema = z.object({
-  answer: z.string(),
+  response: z.object({
+    answer: z.string(),
+    reason: z.string(),
+  }),
   sources: z.array(
     z.object({
       content: z.string(),

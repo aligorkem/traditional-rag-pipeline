@@ -59,5 +59,4 @@ describe('listDocuments', () => {
 
     await expect(listDocuments()).rejects.toThrow('Connection refused');
   });
-
 });

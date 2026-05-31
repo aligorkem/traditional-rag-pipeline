@@ -27,7 +27,9 @@ export default function FileUpload() {
     }
   };
 
-  useEffect(() => { loadDocuments(); }, []);
+  useEffect(() => {
+    loadDocuments();
+  }, []);
 
   const uploadFile = async (file: File) => {
     setUploading(true);
@@ -64,7 +66,10 @@ export default function FileUpload() {
     <div className="flex flex-col gap-4">
       {/* Drop zone */}
       <div
-        onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
@@ -80,14 +85,15 @@ export default function FileUpload() {
           type="file"
           accept=".pdf,.txt,.md"
           className="hidden"
-          onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadFile(f); }}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            if (f) uploadFile(f);
+          }}
         />
       </div>
 
       {/* Status messages */}
-      {error && (
-        <p className="text-sm px-3 py-2 rounded-lg bg-red-50 text-red-600">{error}</p>
-      )}
+      {error && <p className="text-sm px-3 py-2 rounded-lg bg-red-50 text-red-600">{error}</p>}
       {successMessage && (
         <p className="text-sm px-3 py-2 rounded-lg bg-green-50 text-green-700">{successMessage}</p>
       )}
@@ -98,8 +104,13 @@ export default function FileUpload() {
           <h3 className="text-sm font-semibold text-gray-600 mb-2">Your files</h3>
           <ul className="space-y-1">
             {documents.map((doc) => (
-              <li key={doc.filename} className="flex justify-between items-center text-sm bg-gray-50 rounded-lg px-3 py-2">
-                <span className="font-medium text-gray-700 truncate max-w-[60%]">{doc.filename}</span>
+              <li
+                key={doc.filename}
+                className="flex justify-between items-center text-sm bg-gray-50 rounded-lg px-3 py-2"
+              >
+                <span className="font-medium text-gray-700 truncate max-w-[60%]">
+                  {doc.filename}
+                </span>
                 <span className="text-gray-400 text-xs">{doc.chunkCount} chunks</span>
               </li>
             ))}

@@ -15,8 +15,6 @@ export const VECTOR_DISTANCE = 'Cosine' as const;
 export const EMBEDDING_MODEL = 'text-embedding-3-small';
 export const CHAT_MODEL = 'gpt-4o-mini';
 
-
-
 // Chunking: balance context window size vs. retrieval granularity
 export const CHUNK_SIZE = 2000;
 export const CHUNK_OVERLAP = 400;

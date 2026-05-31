@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { NextRequest } from 'next/server';
 
 vi.mock('@/lib/services/rag.service', () => ({
-  queryRAG: vi.fn().mockResolvedValue({ answer: 'Test answer', sources: [] }),
+  queryRAG: vi
+    .fn()
+    .mockResolvedValue({ response: { answer: 'Test answer', reason: '' }, sources: [] }),
 }));
 
 const { POST } = await import('../query/route');
@@ -49,6 +51,9 @@ describe('POST /api/query — validation', () => {
   it('200 with answer and sources on success', async () => {
     const res = await POST(makeRequest({ question: 'What is this about?' }));
     expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ answer: 'Test answer', sources: [] });
+    expect(await res.json()).toMatchObject({
+      response: { answer: 'Test answer', reason: '' },
+      sources: [],
+    });
   });
 });

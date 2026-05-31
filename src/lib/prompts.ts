@@ -23,8 +23,6 @@ You MUST respond with valid JSON in this exact format and nothing else:
 // Builds the user message: numbered context chunks followed by the question.
 // Numbers align with the inline citations the model is instructed to produce.
 export function buildRagUserPrompt(contextChunks: string[], question: string): string {
-  const context = contextChunks
-    .map((chunk, i) => `[${i + 1}] ${chunk}`)
-    .join('\n\n');
+  const context = contextChunks.map((chunk, i) => `[${i + 1}] ${chunk}`).join('\n\n');
   return `Context:\n${context}\n\nQuestion: ${question}`;
 }

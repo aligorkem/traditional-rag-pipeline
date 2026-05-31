@@ -1,21 +1,21 @@
 # traditional-rag-pipeline
 
-This is a sample project showing how a traditional RAG pipeline works end to end. Full article below. 
-[add article link here] 
+This is a sample project showing how a traditional RAG pipeline works end to end. Full article below.
+[add article link here]
 
 Upload PDFs, text, or Markdown files, then ask questions about them. Answers come from your documents with inline source citations.
 
 ## Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend + API | Next.js 16, React 19 (App Router, TypeScript) |
-| LLM | `gpt-4o-mini` via `@langchain/openai` |
-| Embeddings | `text-embedding-3-small` (1536 dims) via `@langchain/openai` |
-| Vector DB | Qdrant (cosine similarity) |
-| PDF parsing | `PDFLoader` from `@langchain/community` |
-| Styling | Tailwind CSS v3 |
-| Validation | Zod |
+| Layer          | Technology                                                   |
+| -------------- | ------------------------------------------------------------ |
+| Frontend + API | Next.js 16, React 19 (App Router, TypeScript)                |
+| LLM            | `gpt-4o-mini` via `@langchain/openai`                        |
+| Embeddings     | `text-embedding-3-small` (1536 dims) via `@langchain/openai` |
+| Vector DB      | Qdrant (cosine similarity)                                   |
+| PDF parsing    | `PDFLoader` from `@langchain/community`                      |
+| Styling        | Tailwind CSS v3                                              |
+| Validation     | Zod                                                          |
 
 ## Prerequisites
 
@@ -91,6 +91,7 @@ Accepts a file and indexes it into Qdrant.
 **Request:** `multipart/form-data` with a `file` field (`.pdf`, `.txt`, `.md`, max 50 MB).
 
 **Response:**
+
 ```json
 { "success": true, "filename": "doc.pdf", "chunkCount": 42 }
 ```
@@ -100,11 +101,13 @@ Accepts a file and indexes it into Qdrant.
 Runs a question through the RAG pipeline and returns an answer with sources.
 
 **Request:**
+
 ```json
 { "question": "What is the main topic of the document?" }
 ```
 
 **Response:**
+
 ```json
 {
   "answer": "The document covers... [1]",
@@ -117,6 +120,7 @@ Runs a question through the RAG pipeline and returns an answer with sources.
 Returns all indexed documents with chunk counts and upload timestamps.
 
 **Response:**
+
 ```json
 {
   "documents": [
@@ -147,10 +151,10 @@ npm run test:coverage
 
 ## Environment variables
 
-| Variable | Required | Description |
-|---|---|---|
-| `OPENAI_API_KEY` | Yes | Your OpenAI secret key |
-| `QDRANT_URL` | No | Qdrant URL (default: `http://localhost:6333`) |
+| Variable         | Required | Description                                   |
+| ---------------- | -------- | --------------------------------------------- |
+| `OPENAI_API_KEY` | Yes      | Your OpenAI secret key                        |
+| `QDRANT_URL`     | No       | Qdrant URL (default: `http://localhost:6333`) |
 
 Copy `.env.example` to `.env` and fill in your key. The `.env` file is gitignored and never committed.
 

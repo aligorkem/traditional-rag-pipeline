@@ -29,9 +29,8 @@ describe('createHandler', () => {
   });
 
   it('returns 400 when promised route params fail validation', async () => {
-    const handler = createHandler(
-      { params: z.object({ id: z.string().min(1) }) },
-      async () => NextResponse.json({ ok: true }),
+    const handler = createHandler({ params: z.object({ id: z.string().min(1) }) }, async () =>
+      NextResponse.json({ ok: true }),
     );
 
     const res = await handler(makeRequest(), { params: Promise.resolve({ id: '' }) });

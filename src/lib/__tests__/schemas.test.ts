@@ -59,7 +59,10 @@ describe('parseUploadFile', () => {
     });
     const file = new File([], 'empty.pdf', { type: 'application/pdf' });
     const req = makeMultipartRequest(file);
-    await expect(parseUploadFile(req)).rejects.toMatchObject({ status: 400, message: 'File is empty' });
+    await expect(parseUploadFile(req)).rejects.toMatchObject({
+      status: 400,
+      message: 'File is empty',
+    });
   });
 
   it('returns the File on valid multipart request', async () => {

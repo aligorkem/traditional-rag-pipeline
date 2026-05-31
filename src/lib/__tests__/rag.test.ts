@@ -46,11 +46,11 @@ describe('queryRAG', () => {
   it('returns answer and sources on normal flow', async () => {
     const doc = { pageContent: 'relevant content', metadata: { source: 'test.pdf' } };
     mockSimilaritySearch.mockResolvedValue([[doc, 0.9]]);
-    mockInvoke.mockResolvedValue({ content: '{"answer": "test answer"}' });
+    mockInvoke.mockResolvedValue({ content: '{"answer": "test answer", "reason": "because"}' });
 
     const result = await queryRAG('what is this?');
 
-    expect(result.answer).toBe('test answer');
+    expect(result.response.answer).toBe('test answer');
     expect(result.sources).toHaveLength(1);
     expect(result.sources[0].source).toBe('test.pdf');
     expect(result.sources[0].content).toBe('relevant content');
@@ -61,7 +61,7 @@ describe('queryRAG', () => {
 
     const result = await queryRAG('what is this?');
 
-    expect(result.answer).toContain('No documents have been uploaded yet');
+    expect(result.response.answer).toContain('No documents have been uploaded yet');
     expect(result.sources).toHaveLength(0);
   });
 
@@ -71,7 +71,7 @@ describe('queryRAG', () => {
 
     const result = await queryRAG('what is this?');
 
-    expect(result.answer).toContain("don't have enough information");
+    expect(result.response.answer).toContain("don't have enough information");
     expect(result.sources).toHaveLength(0);
   });
 
@@ -82,9 +82,8 @@ describe('queryRAG', () => {
 
     const result = await queryRAG('what is this?');
 
-    expect(result.answer).toBe('plain text answer without json');
+    expect(result.response.answer).toBe('plain text answer without json');
   });
-
 });
 
 describe('normalizeMessageContent', () => {

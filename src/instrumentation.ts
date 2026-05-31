@@ -11,12 +11,13 @@
 import { ensureChunksCollection, ensureDocumentsCollection } from './lib/qdrant';
 
 export async function register() {
-
   // This function runs once when the server process starts
   // Implement whatever necessary to setup and check the RAG pipeline here for demo purposes
 
   if (!process.env.OPENAI_API_KEY) {
-    throw new Error('OPENAI_API_KEY is missing. Add it to your .env file before starting the server.');
+    throw new Error(
+      'OPENAI_API_KEY is missing. Add it to your .env file before starting the server.',
+    );
   }
 
   // Ensure the collections are created

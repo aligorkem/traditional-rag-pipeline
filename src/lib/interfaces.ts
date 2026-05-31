@@ -10,7 +10,7 @@ export interface DocumentMetadata {
 }
 
 export interface RAGResult {
-  answer: string;
+  response: LLMResponse;
   sources: Array<{ content: string; source: string }>;
 }
 
@@ -18,4 +18,9 @@ export interface DocumentRecord {
   filename: string;
   chunkCount: number;
   uploadedAt: string;
+}
+
+export interface LLMResponse {
+  answer: string;
+  reason: string;
 }

@@ -14,7 +14,13 @@ import { QdrantVectorStore } from '@langchain/qdrant';
 import { RecursiveCharacterTextSplitter } from '@langchain/textsplitters';
 import { PDFLoader } from '@langchain/community/document_loaders/fs/pdf';
 import type { Document } from '@langchain/core/documents';
-import { ensureChunksCollection, ensureDocumentsCollection, getQdrantClient, CHUNKS_COLLECTION_NAME, DOCUMENTS_COLLECTION_NAME } from '../qdrant';
+import {
+  ensureChunksCollection,
+  ensureDocumentsCollection,
+  getQdrantClient,
+  CHUNKS_COLLECTION_NAME,
+  DOCUMENTS_COLLECTION_NAME,
+} from '../qdrant';
 import {
   EMBEDDING_MODEL,
   CHUNK_SIZE,
@@ -53,7 +59,10 @@ function getIngestVectorStore(): Promise<QdrantVectorStore> {
     _vectorStorePromise = QdrantVectorStore.fromExistingCollection(getIngestEmbeddings(), {
       client: getQdrantClient(),
       collectionName: CHUNKS_COLLECTION_NAME,
-    }).catch((err) => { _vectorStorePromise = null; throw err; });
+    }).catch((err) => {
+      _vectorStorePromise = null;
+      throw err;
+    });
   }
   return _vectorStorePromise;
 }
@@ -71,8 +80,6 @@ async function documentExists(filename: string): Promise<boolean> {
 
 // Loads, chunks, embeds, and stores a file in Qdrant. Throws DuplicateDocumentError if the filename is already indexed.
 export async function ingestDocument(file: File): Promise<{ chunkCount: number }> {
-  await ensureChunksCollection();
-  await ensureDocumentsCollection();
 
   const filename = file.name;
   const ext = filename.split('.').pop()?.toLowerCase();
@@ -85,9 +92,9 @@ export async function ingestDocument(file: File): Promise<{ chunkCount: number }
   // Preserve MIME type so loaders can use content-type hints if needed
   const blob = new Blob([await file.arrayBuffer()], { type: file.type });
 
-  // --- 1. Load raw text with the appropriate LangChain loader ---
+  // 1. Load raw text with the appropriate LangChain loader ---
   let rawDocs: Document[];
-  if (ext === 'pdf') {
+  if (ext?.toLowerCase().trim() === 'pdf') {
     // PDFLoader accepts a Blob, so no temp file is needed.
     // splitPages: false gives one Document per file; we chunk uniformly below
     const loader = new PDFLoader(blob, { splitPages: false });
@@ -109,7 +116,7 @@ export async function ingestDocument(file: File): Promise<{ chunkCount: number }
     },
   }));
 
-  // --- 2. Split into chunks for embedding ---
+  // 2. Split into chunks for embedding ---
   const splitter = new RecursiveCharacterTextSplitter({
     chunkSize: CHUNK_SIZE,
     chunkOverlap: CHUNK_OVERLAP,
@@ -123,17 +130,19 @@ export async function ingestDocument(file: File): Promise<{ chunkCount: number }
     throw new Error('No text could be extracted from this file');
   }
 
-  // --- 3. Embed and store in Qdrant ---
+  // 3. Embed and store in Qdrant ---
   // maxConcurrency limits parallel OpenAI calls to avoid RPM/TPM rate limits
   const vectorStore = await getIngestVectorStore();
   await vectorStore.addDocuments(nonEmptyChunks);
 
   await getQdrantClient().upsert(DOCUMENTS_COLLECTION_NAME, {
-    points: [{
-      id: crypto.randomUUID(),
-      vector: [0],
-      payload: { source: filename, uploadedAt, chunkCount: nonEmptyChunks.length },
-    }],
+    points: [
+      {
+        id: crypto.randomUUID(),
+        vector: [0],
+        payload: { source: filename, uploadedAt, chunkCount: nonEmptyChunks.length },
+      },
+    ],
   });
 
   return { chunkCount: nonEmptyChunks.length };

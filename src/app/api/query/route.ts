@@ -14,10 +14,7 @@ export const runtime = 'nodejs';
 // createHandler validates required params using Zod before calling the handler.
 // Invalid/missing question → { success: false, errors: ["body.question: ..."] } 400.
 // Unexpected throws inside the handler → 500 with PII-safe logging.
-export const POST = createHandler(
-  { body: QueryRequestSchema },
-  async (_req, { body }) => {
-    const result = await queryRAG(body.question);
-    return NextResponse.json(result);
-  },
-);
+export const POST = createHandler({ body: QueryRequestSchema }, async (_req, { body }) => {
+  const result = await queryRAG(body.question);
+  return NextResponse.json(result);
+});

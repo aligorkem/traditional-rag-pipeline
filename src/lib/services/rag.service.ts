@@ -6,18 +6,30 @@
  * source references.
  *
  * @example
- * const { answer, sources } = await queryRAG('What is the refund policy?');
+ * const { response, sources } = await queryRAG('What is the refund policy?');
  */
 import { OpenAIEmbeddings, ChatOpenAI } from '@langchain/openai';
 import { QdrantVectorStore } from '@langchain/qdrant';
 import { HumanMessage, SystemMessage, type BaseMessage } from '@langchain/core/messages';
 import type { DocumentInterface } from '@langchain/core/documents';
+import { z } from 'zod';
 import { getQdrantClient, CHUNKS_COLLECTION_NAME } from '../qdrant';
-import { EMBEDDING_MODEL, CHAT_MODEL, TOP_K, MAX_EMBEDDING_RETRIES, MIN_SIMILARITY_SCORE } from '../constants';
+import {
+  EMBEDDING_MODEL,
+  CHAT_MODEL,
+  TOP_K,
+  MAX_EMBEDDING_RETRIES,
+  MIN_SIMILARITY_SCORE,
+} from '../constants';
 import { RAG_SYSTEM_PROMPT, buildRagUserPrompt } from '../prompts';
-import type { RAGResult, ChunkMetadata } from '../interfaces';
+import type { RAGResult, ChunkMetadata, LLMResponse } from '../interfaces';
 
 export type { RAGResult };
+
+const LLMResponseSchema = z.object({
+  answer: z.string(),
+  reason: z.string(),
+});
 
 // --- Singletons: one instance per process, reused across requests ---
 
@@ -29,7 +41,11 @@ let llm: ChatOpenAI | null = null;
 let vectorStorePromise: Promise<QdrantVectorStore> | null = null;
 
 function getEmbeddings(): OpenAIEmbeddings {
-  if (!embeddings) embeddings = new OpenAIEmbeddings({ model: EMBEDDING_MODEL, maxRetries: MAX_EMBEDDING_RETRIES });
+  if (!embeddings)
+    embeddings = new OpenAIEmbeddings({
+      model: EMBEDDING_MODEL,
+      maxRetries: MAX_EMBEDDING_RETRIES,
+    });
   return embeddings;
 }
 
@@ -43,7 +59,10 @@ function getVectorStore(): Promise<QdrantVectorStore> {
     vectorStorePromise = QdrantVectorStore.fromExistingCollection(getEmbeddings(), {
       client: getQdrantClient(),
       collectionName: CHUNKS_COLLECTION_NAME,
-    }).catch((err) => { vectorStorePromise = null; throw err; });
+    }).catch((err) => {
+      vectorStorePromise = null;
+      throw err;
+    });
   }
   return vectorStorePromise;
 }
@@ -59,13 +78,16 @@ export async function queryRAG(question: string): Promise<RAGResult> {
     throw new Error(`Vector search failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 
-  // TODO: In production, shouldn't use console.log, you can use pino or winston
-  console.log('[RAG] retrieved chunks:', resultsWithScore.map(([doc, score]) => ({
-    score,
-    source: (doc.metadata as ChunkMetadata).source,
-    chars: doc.pageContent.length,
-    preview: `${doc.pageContent.slice(0, 80)}...`,
-  })));
+  // TODO: In production, you shouldn't use console.log, you can use pino or winston
+  console.log(
+    '[RAG] retrieved chunks:',
+    resultsWithScore.map(([doc, score]) => ({
+      score,
+      source: (doc.metadata as ChunkMetadata).source,
+      chars: doc.pageContent.length,
+      preview: `${doc.pageContent.slice(0, 80)}...`,
+    })),
+  );
 
   // Reject chunks below the similarity threshold. Weak matches produce hallucinations.
   // MIN_SIMILARITY_SCORE is set in constants.ts.
@@ -73,15 +95,17 @@ export async function queryRAG(question: string): Promise<RAGResult> {
     .filter(([, score]) => score >= MIN_SIMILARITY_SCORE)
     .map(([doc]) => doc);
 
-  // TODO: In production, shouldn't use console.log, you can use pino or winston
-  console.log(`[RAG] ${relevantResults.length}/${resultsWithScore.length} chunks passed threshold ${MIN_SIMILARITY_SCORE}`);
-
-  // TODO: In production, reranking would be implemented here to improve result quality before passing chunks to the LLM
+  console.log(
+    `[RAG] ${relevantResults.length}/${resultsWithScore.length} chunks passed threshold ${MIN_SIMILARITY_SCORE}`,
+  );
 
   // No documents ingested yet. Return a helpful message instead of an empty answer.
   if (resultsWithScore.length === 0) {
     return {
-      answer: 'No documents have been uploaded yet. Please upload a PDF or text file first.',
+      response: {
+        answer: 'No documents have been uploaded yet. Please upload a PDF or text file first.',
+        reason: '',
+      },
       sources: [],
     };
   }
@@ -89,40 +113,41 @@ export async function queryRAG(question: string): Promise<RAGResult> {
   // All chunks retrieved but none passed the score threshold. Return a low-relevance response.
   if (relevantResults.length === 0) {
     return {
-      answer: "I don't have enough information in the uploaded documents to answer this question.",
+      response: {
+        answer:
+          "I don't have enough information in the uploaded documents to answer this question.",
+        reason: '',
+      },
       sources: [],
     };
   }
+
+  // TODO: In production, reranking would be implemented here to improve result quality before passing chunks to the LLM
+  // Implement reranking here
 
   // Build the LLM prompt. All template strings live in prompts.ts.
   let response: BaseMessage;
   try {
     response = await getLLM().invoke([
       new SystemMessage(RAG_SYSTEM_PROMPT),
-      new HumanMessage(buildRagUserPrompt(relevantResults.map((d) => d.pageContent), question)),
+      new HumanMessage(
+        buildRagUserPrompt(
+          relevantResults.map((d) => d.pageContent),
+          question,
+        ),
+      ),
     ]);
   } catch (err) {
     throw new Error(`LLM invocation failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 
-  // Received the response from LLM but it needs to be normalized
-  const rawString = normalizeMessageContent(response.content);
+  // It parses and validates the response from LLM.
+  const llmResponse = parseResponse(response.content);
 
-  // Parse the JSON the model was instructed to return: {"answer": "..."}. Fall back to the
-  // raw string if the model does not comply.
-  let answer: string;
-  try {
-    const parsed = JSON.parse(rawString) as Record<string, unknown>;
-    answer = typeof parsed.answer === 'string' ? parsed.answer : rawString;
-  } catch {
-    answer = rawString;
-  }
-
-  // TODO: validate that the LLM actually cited its sources, you might use Zod here
-  // The prompt instructs the model to reference context chunks by number (e.g. [1], [2]).
+  // TODO: consider implementing a fallback function that handles incorrect formats
 
   return {
-    answer,
+    response: llmResponse,
     sources: relevantResults.map((doc) => ({
       content: doc.pageContent,
       // metadata.source is set during ingest. Falls back to "Unknown" if missing.
@@ -131,6 +156,15 @@ export async function queryRAG(question: string): Promise<RAGResult> {
   };
 }
 
+export function parseResponse(content: unknown): LLMResponse {
+  const rawString = normalizeMessageContent(content);
+  try {
+    const parsed = JSON.parse(rawString);
+    return LLMResponseSchema.parse(parsed);
+  } catch {
+    return { answer: rawString, reason: '' };
+  }
+}
 
 // Normalises LangChain message content to a plain string.
 // response.content can be: string | (string | { type: string; text: string })[]

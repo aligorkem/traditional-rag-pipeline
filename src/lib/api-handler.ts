@@ -17,7 +17,10 @@ import { ZodSchema } from 'zod';
 // --- Types ---
 
 export class HttpError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(
+    public readonly status: number,
+    message: string,
+  ) {
     super(message);
     this.name = 'HttpError';
   }
@@ -55,7 +58,10 @@ type HandlerFn<TParams, TQuery, TBody> = (
 // --- Implementation ---
 
 // HOF 1: wraps any route handler with try/catch and a 500 response.
-export function exceptionHandlerAsync(handler: RouteHandler, errors: ErrorRule[] = []): RouteHandler {
+export function exceptionHandlerAsync(
+  handler: RouteHandler,
+  errors: ErrorRule[] = [],
+): RouteHandler {
   return async (req: NextRequest, routeCtx?: RouteContext): Promise<NextResponse> => {
     try {
       return await handler(req, routeCtx);
@@ -99,7 +105,10 @@ export function validateHandlerAsync<
   TParams = Record<string, never>,
   TQuery = Record<string, never>,
   TBody = Record<string, never>,
->(schemas: Schemas<TParams, TQuery, TBody>, handler: HandlerFn<TParams, TQuery, TBody>): RouteHandler {
+>(
+  schemas: Schemas<TParams, TQuery, TBody>,
+  handler: HandlerFn<TParams, TQuery, TBody>,
+): RouteHandler {
   return async (req: NextRequest, routeCtx?: RouteContext): Promise<NextResponse> => {
     const errors: string[] = [];
 
@@ -112,9 +121,7 @@ export function validateHandlerAsync<
       const rawParams = await Promise.resolve(routeCtx?.params ?? {});
       const result = schemas.params.safeParse(rawParams);
       if (!result.success) {
-        result.error.errors.forEach((e) =>
-          errors.push(`params.${e.path.join('.')}: ${e.message}`),
-        );
+        result.error.errors.forEach((e) => errors.push(`params.${e.path.join('.')}: ${e.message}`));
       } else {
         parsedParams = result.data;
       }
@@ -125,9 +132,7 @@ export function validateHandlerAsync<
       const raw = Object.fromEntries(req.nextUrl.searchParams.entries());
       const result = schemas.query.safeParse(raw);
       if (!result.success) {
-        result.error.errors.forEach((e) =>
-          errors.push(`query.${e.path.join('.')}: ${e.message}`),
-        );
+        result.error.errors.forEach((e) => errors.push(`query.${e.path.join('.')}: ${e.message}`));
       } else {
         parsedQuery = result.data;
       }
@@ -138,9 +143,7 @@ export function validateHandlerAsync<
       const raw = await req.json().catch(() => null);
       const result = schemas.body.safeParse(raw);
       if (!result.success) {
-        result.error.errors.forEach((e) =>
-          errors.push(`body.${e.path.join('.')}: ${e.message}`),
-        );
+        result.error.errors.forEach((e) => errors.push(`body.${e.path.join('.')}: ${e.message}`));
       } else {
         parsedBody = result.data;
       }
@@ -160,7 +163,10 @@ export function createHandler<
   TParams = Record<string, never>,
   TQuery = Record<string, never>,
   TBody = Record<string, never>,
->(schemas: Schemas<TParams, TQuery, TBody>, handler: HandlerFn<TParams, TQuery, TBody>): RouteHandler {
+>(
+  schemas: Schemas<TParams, TQuery, TBody>,
+  handler: HandlerFn<TParams, TQuery, TBody>,
+): RouteHandler {
   const { errors, ...validationSchemas } = schemas;
   return exceptionHandlerAsync(validateHandlerAsync(validationSchemas, handler), errors);
 }
